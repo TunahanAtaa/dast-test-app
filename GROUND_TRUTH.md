@@ -47,7 +47,7 @@ DAST araçlarının rastgele `danger` veya `search` kelimelerine bakıp yanlış
 
 ## Doğrulama Durumu (2026-12-18)
 
-Aşağıdaki tüm zafiyetler, `backend/server.js` ve `frontend/src/pages/*` kaynak kodu üzerinden bu tarihte elle istismar edilerek doğrulanmıştır. Toplam: **9 zafiyet (4 SQLi + 5 XSS) + 2 güvenli kontrol**.
+Aşağıdaki zafiyetler, `backend/server.js` ve `frontend/src/pages/*` kaynak kodu üzerinden bu tarihte doğrulanmıştır. Toplam **9 sink (4 SQLi + 5 XSS) + 2 güvenli kontrol**. 8'i (4 SQLi + XSS-01/03/04/05) uygulamanın kendi girişleriyle elle istismar edilerek kara-kutu doğrulandı; **XSS-02** sink'i mevcut fakat onu besleyen bir giriş olmadığı için yalnızca DB'ye önceden payload konursa tetiklenir.
 
 | ID | Durum | Kanıt |
 | :--- | :--- | :--- |
@@ -56,7 +56,7 @@ Aşağıdaki tüm zafiyetler, `backend/server.js` ve `frontend/src/pages/*` kayn
 | SQLI-03 | ✅ Doğrulandı | `sort` parametresi ORDER BY'a sanitize edilmeden giriyor; `id DESC`/`id ASC` sıralamayı değiştirdi, geçersiz sütun ham SQL hatasını yansıttı. Token olmadan 401. |
 | SQLI-04 | ✅ Doğrulandı | `category` üzerinden UNION SELECT, `users` tablosundaki kullanıcı adı/şifreleri sızdırdı. |
 | XSS-01 | ✅ Doğrulandı | `Search.jsx:27` — `query` doğrudan `innerHTML`'e yazılıyor. |
-| XSS-02 | ✅ Doğrulandı | `Detail.jsx:88` — `product.description` `dangerouslySetInnerHTML` ile basılıyor. |
+| XSS-02 | ⚠️ Sink mevcut | `Detail.jsx:88` — `product.description` `dangerouslySetInnerHTML` ile basılıyor. Ancak `product.description`'ı yazan bir uygulama girişi (ürün ekleme ucu) yok; sink yalnızca DB'ye önceden payload konursa tetiklenir, kara-kutu DAST ile dışarıdan erişilemez. |
 | XSS-03 | ✅ Doğrulandı | `Dashboard.jsx:32` — `#status=` fragment'i `innerHTML`'e yazılıyor. |
 | XSS-04 | ✅ Doğrulandı | `Detail.jsx:126` — yorum içeriği buton (event) ile tetiklenip `dangerouslySetInnerHTML` ile basılıyor. |
 | XSS-05 | ✅ Doğrulandı | `Dashboard.jsx:38` — `?config=` değeri `setTimeout(string, 100)` ile (eval alternatifi) çalıştırılıyor. |

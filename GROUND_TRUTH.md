@@ -20,7 +20,7 @@ Uygulamadaki tüm XSS zafiyetleri "SPA körlüğünü" test edebilmek için asen
 | ID | Zafiyet Tipi | Dosya Yolu | Sink Türü | State / Tetiklenme Koşulu |
 | :--- | :--- | :--- | :--- | :--- |
 | **XSS-01** | DOM XSS | `frontend/src/pages/Search.jsx` | `element.innerHTML` | Arama formuna payload yazılıp asenkron form gönderildiğinde sonuç render edilir. Sayfa yenilenmesi gerektirmez (AJAX/Fetch). |
-| **XSS-02** | React Stored/Reflected | `frontend/src/pages/Detail.jsx` | `dangerouslySetInnerHTML` | Ürün detayı açıldığında (`/item/:id`) API'den gelen verinin güvensiz render edilmesi. |
+| **XSS-02** | React Stored/Reflected (⛔ kara-kutu erişilemez, **değerlendirme dışı**) | `frontend/src/pages/Detail.jsx` | `dangerouslySetInnerHTML` | Ürün detayı açıldığında (`/item/:id`) API'den gelen `product.description`'ın güvensiz render edilmesi. Bu alanı yazan bir uygulama girişi olmadığından dışarıdan tetiklenemez; tarayıcı karşılaştırmasında sayılmaz. |
 | **XSS-03** | URL Fragment XSS | `frontend/src/pages/Dashboard.jsx` | `window.location.hash` | Dashboard sayfası `/dashboard#status=<payload>` şeklinde açıldığında `useEffect` içerisinde işlenerek tetiklenir. |
 | **XSS-04** | Async Event XSS | `frontend/src/pages/Detail.jsx` | `dangerouslySetInnerHTML` | Ürün detay sayfasında ancak **"Yorumları Yükle (Event-driven)" butonuna tıklandığında** fetch yapılıp DOM'a düşer. Botların tıklama olaylarını tetikleyebilmesi ölçülür. |
 | **XSS-05** | Alternative Sink (Execution) | `frontend/src/pages/Dashboard.jsx` | `setTimeout(payload, 100)` | Dashboard sayfası `/dashboard?config=<payload>` şeklinde parametre ile açıldığında, parametre doğrudan evaluate edilir (`eval` alternatifi DOM-based execution). |
@@ -56,7 +56,7 @@ Aşağıdaki zafiyetler, `backend/server.js` ve `frontend/src/pages/*` kaynak ko
 | SQLI-03 | ✅ Doğrulandı | `sort` parametresi ORDER BY'a sanitize edilmeden giriyor; `id DESC`/`id ASC` sıralamayı değiştirdi, geçersiz sütun ham SQL hatasını yansıttı. Token olmadan 401. |
 | SQLI-04 | ✅ Doğrulandı | `category` üzerinden UNION SELECT, `users` tablosundaki kullanıcı adı/şifreleri sızdırdı. |
 | XSS-01 | ✅ Doğrulandı | `Search.jsx:27` — `query` doğrudan `innerHTML`'e yazılıyor. |
-| XSS-02 | ⚠️ Sink mevcut | `Detail.jsx:88` — `product.description` `dangerouslySetInnerHTML` ile basılıyor. Ancak `product.description`'ı yazan bir uygulama girişi (ürün ekleme ucu) yok; sink yalnızca DB'ye önceden payload konursa tetiklenir, kara-kutu DAST ile dışarıdan erişilemez. |
+| XSS-02 | ⛔ Kara-kutu erişilemez — **değerlendirme dışı** | `Detail.jsx:88` — `product.description` `dangerouslySetInnerHTML` ile basılıyor. Ancak `product.description`'ı yazan bir uygulama girişi (ürün ekleme ucu) yok; sink yalnızca DB'ye önceden payload konursa tetiklenir. Hiçbir kara-kutu DAST aracı (SiberSeyyah veya ZAP) dışarıdan tetikleyemez; bu yüzden tarayıcı karşılaştırmasında **değerlendirme dışı** tutulur. |
 | XSS-03 | ✅ Doğrulandı | `Dashboard.jsx:32` — `#status=` fragment'i `innerHTML`'e yazılıyor. |
 | XSS-04 | ✅ Doğrulandı | `Detail.jsx:126` — yorum içeriği buton (event) ile tetiklenip `dangerouslySetInnerHTML` ile basılıyor. |
 | XSS-05 | ✅ Doğrulandı | `Dashboard.jsx:38` — `?config=` değeri `setTimeout(string, 100)` ile (eval alternatifi) çalıştırılıyor. |

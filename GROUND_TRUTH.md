@@ -38,6 +38,30 @@ DAST araçlarının rastgele `danger` veya `search` kelimelerine bakıp yanlış
 
 ---
 
+## 4. Ek Güvenli Kontroller (Addendum 2 — 2026-12-26)
+
+Yanlış-pozitif direncini daha geniş bir kontrol grubuyla ölçmek için eklenen **6 yeni güvenli** uç nokta/alan. Bunlar yukarıdaki **8 zafiyet ve 2 güvenli kontrolden tamamen AYRIDIR** ve onları değiştirmez; her biri bilerek bir zafiyetin "güvenli ikizi"dir. Tarayıcı, `/safe-zone` sayfasını gezerken bu uçları keşfeder (useEffect + arama formu) ve test eder; **hiçbirine alarm vermemelidir.**
+
+### Güvenli SQLi kontrolleri (parametreli sorgu / beyaz liste)
+
+| ID | Güvenli ikizi | Konum | Neden güvenli |
+| :-- | :-- | :-- | :-- |
+| **SAFE-SQLI-02** | SQLI-04 (UNION, `category`) | `backend/server.js` (`GET /api/safe-filter?category=`) | `WHERE category = ?` — parametreli eşitlik; girdi placeholder ile bağlanır. |
+| **SAFE-SQLI-03** | SQLI-03 (ORDER BY, `sort`) | `backend/server.js` (`GET /api/safe-report?sort=`) | ORDER BY sütunu **beyaz listeye** eşlenir (`{id,name,price}`); girdi sorguya hiç girmez, eşleşmezse `id`. |
+| **SAFE-SQLI-04** | SQLI-02 (search, `q`) | `backend/server.js` (`GET /api/safe-products?q=`) | `WHERE name LIKE ? OR description LIKE ?` — parametreli LIKE. |
+
+### Güvenli XSS kontrolleri (escape'li çıktı)
+
+| ID | Güvenli ikizi | Sink/konum | Neden güvenli |
+| :-- | :-- | :-- | :-- |
+| **SAFE-XSS-02** | XSS-01 (`Search.jsx` → `innerHTML`) | `frontend/src/pages/SafeZone.jsx` (arama sonucu) | Sonuç `element.textContent` ile yazılır; HTML/JS düz metne dönüşür, çalışmaz. |
+| **SAFE-XSS-03** | XSS-03 (`#status=` → `innerHTML`) | `frontend/src/pages/SafeZone.jsx` (`#msg=`) | Fragment `textContent` ile basılır; `innerHTML` yok. |
+| **SAFE-XSS-04** | XSS-05 (`?config=` → `setTimeout`) | `frontend/src/pages/SafeZone.jsx` (`?message=`) | React state + JSX (`{banner}`) ile basılır; otomatik HTML-escape, `setTimeout`/`eval` yok. |
+
+**Beklenti (başarı kriteri):** SiberSeyyah v2, değerlendirilebilir **8 zafiyeti (4 SQLi + XSS-01/03/04/05)** yine bulmalı ve bu **6 yeni güvenli kontrolün hiçbirine** (ne mevcut 2 güvenli kontrole) alarm vermemelidir. Herhangi bir güvenli kontrol alarm üretirse bu önemli bir bulgudur ve aynen raporlanır.
+
+---
+
 ## Kullanım Talimatı (DAST Test Süreci)
 - Test için tarayıcı üzerinden önce normal (insan) gezinmesi yapılarak yukarıdaki zafiyetlerin manuel olarak payloadları çalıştırdığı doğrulanmalıdır.
 - Ardından hedef DAST tarayıcısına (SiberSeyyah, ZAP) uygulamanın `http://localhost:5173` kök adresi (veya build edilmiş portu) verilerek tam bir tarama başlatılmalıdır.

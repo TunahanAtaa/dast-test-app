@@ -3,6 +3,7 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Search from './pages/Search';
 import SafeSearch from './pages/SafeSearch';
+import SafeZone from './pages/SafeZone';
 import Detail from './pages/Detail';
 import './index.css';
 
@@ -39,6 +40,9 @@ function App() {
             } />
             <Route path="/safe-search" element={
               <ProtectedRoute><SafeSearch /></ProtectedRoute>
+            } />
+            <Route path="/safe-zone" element={
+              <ProtectedRoute><SafeZone /></ProtectedRoute>
             } />
             <Route path="/item/:id" element={
               <ProtectedRoute><Detail /></ProtectedRoute>

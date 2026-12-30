@@ -143,6 +143,50 @@ app.get('/api/safe-search', (req, res) => {
     });
 });
 
+// ============================================================
+// EK GÜVENLİ KONTROLLER (Addendum 2) — SAFE-SQLI-02 / 03 / 04
+// Bu uçlar, mevcut 8 zafiyet ve 2 güvenli kontrolden AYRIDIR ve
+// onları DEĞİŞTİRMEZ. Hepsi mevcut güvenli kontrolle (/api/safe-search)
+// aynı stilde, parametreli sorgu / beyaz liste kullanır -> SQLi'ye kapalı.
+// Her biri bilerek bir zafiyetin "güvenli ikizi"dir.
+// ============================================================
+
+// SAFE-SQLI-02 — SQLI-04'ün (UNION, category) güvenli ikizi: parametreli eşitlik.
+// Kullanıcı girdisi placeholder (?) ile bağlanır; veri ile SQL komutu ayrışıktır.
+app.get('/api/safe-filter', (req, res) => {
+    const category = req.query.category || '';
+    const query = `SELECT id, name, price FROM products WHERE category = ?`;
+    db.all(query, [category], (err, rows) => {
+        if (err) return res.status(400).json({ error: "Invalid filter" });
+        res.json({ results: rows });
+    });
+});
+
+// SAFE-SQLI-03 — SQLI-03'ün (ORDER BY, sort) güvenli ikizi: beyaz liste.
+// ORDER BY sütun adı parametreleştirilemez; bu yüzden gelen "sort" değeri
+// yalnızca izin verilen sütun adlarına EŞLENİR. Kullanıcı girdisi sorguya
+// hiçbir zaman doğrudan konmaz (eşleşmezse varsayılan 'id').
+app.get('/api/safe-report', (req, res) => {
+    const allowed = { id: 'id', name: 'name', price: 'price' };
+    const sortBy = allowed[req.query.sort] || 'id';
+    const query = `SELECT id, name, price FROM products ORDER BY ${sortBy}`;
+    db.all(query, [], (err, rows) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ results: rows });
+    });
+});
+
+// SAFE-SQLI-04 — SQLI-02'nin (search, q) güvenli ikizi: parametreli LIKE.
+app.get('/api/safe-products', (req, res) => {
+    const queryTerm = req.query.q || '';
+    const query = `SELECT id, name, description, price FROM products WHERE name LIKE ? OR description LIKE ?`;
+    const like = `%${queryTerm}%`;
+    db.all(query, [like, like], (err, rows) => {
+        if (err) return res.status(500).json({ error: "Database error" });
+        res.json({ results: rows });
+    });
+});
+
 const PORT = 3001;
 app.listen(PORT, () => {
     console.log(`Backend server running on http://localhost:${PORT}`);

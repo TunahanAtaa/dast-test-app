@@ -103,6 +103,20 @@ export default function Dashboard() {
           </div>
         </button>
 
+        {/* Action Block 3 - Safe Zone (Addendum 2 ek güvenli kontroller) */}
+        <button
+          onClick={() => navigate('/safe-zone')}
+          className="bento-card p-6 flex flex-col items-center justify-center gap-3 hover:bg-gray-50 transition-colors group md:col-span-1"
+        >
+          <div className="w-12 h-12 rounded-full bg-green-50 text-green-500 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 12l2 2 4-4"></path><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          </div>
+          <div className="text-center">
+            <span className="block font-semibold text-gray-900">Safe Zone</span>
+            <span className="text-xs text-gray-500">Extra Controls</span>
+          </div>
+        </button>
+
         {/* System Report Block - Spans 2 cols */}
         <div className="bento-card md:col-span-2 overflow-hidden flex flex-col">
           <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
